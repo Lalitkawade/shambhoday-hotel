@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AdminPortal } from './components/AdminPortal';
 import { CounterPortal } from './components/CounterPortal';
+import { DeveloperFooter } from './components/DeveloperFooter';
 import { KitchenPortal } from './components/KitchenPortal';
 import { LoginScreen } from './components/LoginScreen';
 import { PortalHeader } from './components/PortalHeader';
@@ -103,6 +104,8 @@ export function App() {
             )}
           </main>
         )}
+
+        <DeveloperFooter />
       </div>
     </div>
   );

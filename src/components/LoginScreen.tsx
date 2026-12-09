@@ -16,6 +16,7 @@ import { HOTEL_INFO } from '../data/menu';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { loginStaff } from '../services/posStore';
 import type { StaffSession, UserRole } from '../types/pos';
+import { DeveloperFooter } from './DeveloperFooter';
 import { SunlitBackdrop } from './SunlitBackdrop';
 
 interface LoginScreenProps {
@@ -290,12 +291,14 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
         </div>
       </main>
 
-      {/* Subtle Bottom Status Strip */}
-      <footer className="relative z-10 pb-4 text-center text-[11px] font-medium text-[#7A5945]">
-        {isSupabaseConfigured
-          ? 'Connected to Supabase Realtime'
-          : 'Awaiting Supabase Configuration'}
-      </footer>
+      {/* Subtle Bottom Status & Developer Credit */}
+      <DeveloperFooter
+        subtitle={
+          isSupabaseConfigured
+            ? 'Connected to Supabase Realtime'
+            : 'Awaiting Supabase Configuration'
+        }
+      />
     </div>
   );
 }
