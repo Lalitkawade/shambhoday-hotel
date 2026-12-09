@@ -326,16 +326,16 @@ export function WaiterPortal({ session, tables, orders, onSynced }: WaiterPortal
                 Ready in Kitchen ({readyOrders.length}) — Serve to Table
               </h2>
             </div>
-            <div className="grid gap-2 sm:flex sm:flex-wrap">
+            <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
               {readyOrders.map((order) => (
                 <div
                   key={order.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white/95 px-3.5 py-2.5 shadow-sm"
+                  className="flex w-full min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-emerald-200 bg-white/95 px-3 py-2.5 shadow-sm"
                 >
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-[#4F2612]">
-                      {order.tableLabel}{' '}
-                      <span className="text-xs font-medium text-[#7A5945]">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-[#4F2612]">
+                      <span>{order.tableLabel}</span>
+                      <span className="text-[11px] font-medium text-[#7A5945]">
                         (KOT #{order.kotNumber})
                       </span>
                     </div>
@@ -346,7 +346,7 @@ export function WaiterPortal({ session, tables, orders, onSynced }: WaiterPortal
                   <button
                     type="button"
                     onClick={() => handleMarkServed(order.id, order.tableLabel)}
-                    className="shrink-0 rounded-full bg-[#2E7D5B] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition active:scale-95 hover:bg-[#236247]"
+                    className="shrink-0 whitespace-nowrap rounded-full bg-[#2E7D5B] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition active:scale-95 hover:bg-[#236247] sm:px-3.5 sm:py-2 sm:text-xs"
                   >
                     Mark Served
                   </button>
@@ -544,11 +544,11 @@ export function WaiterPortal({ session, tables, orders, onSynced }: WaiterPortal
                   className="flex flex-col justify-between rounded-2xl border border-[#E7D8C8] bg-white/90 p-3 shadow-sm"
                 >
                   <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                       <span className="text-xs font-extrabold text-[#4F2612]">
                         KOT #{order.kotNumber}
                       </span>
-                      <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badge.cls}`}>
+                      <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px] ${badge.cls}`}>
                         {badge.label}
                       </span>
                     </div>

@@ -102,12 +102,12 @@ export function TableFloorPlan({
           compact ? 'min-h-[76px] sm:min-h-[88px]' : 'min-h-[82px] sm:min-h-[96px]'
         } ${cardClass}`}
       >
-        <div className="flex items-center justify-between gap-1">
-          <span className="font-display text-sm font-extrabold text-[#4F2612] sm:text-base">
+        <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <span className="font-display text-sm font-extrabold leading-none text-[#4F2612] sm:text-base">
             {table.label}
           </span>
           <span
-            className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold sm:px-2 sm:text-[10px] ${badgeClass}`}
+            className={`max-w-full truncate rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none sm:px-2 sm:py-0.5 sm:text-[10px] ${badgeClass}`}
           >
             {statusLabel}
           </span>
