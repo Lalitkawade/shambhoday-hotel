@@ -172,11 +172,11 @@ AS $$
     );
 $$;
 
--- Secure RPC: verify staff email + role + PIN without ever exposing pin_hash
+-- Secure RPC: verify staff email + PIN (optional role filter; NULL auto-detects role)
 CREATE OR REPLACE FUNCTION public.verify_staff_pin(
   p_email TEXT,
-  p_role TEXT,
-  p_pin TEXT
+  p_role TEXT DEFAULT NULL,
+  p_pin TEXT DEFAULT ''
 )
 RETURNS TABLE (
   id UUID,
@@ -194,7 +194,7 @@ BEGIN
   SELECT s.id, s.email, s.display_name, s.role, s.is_active
   FROM public.staff_users s
   WHERE lower(s.email) = lower(trim(p_email))
-    AND s.role = p_role
+    AND (p_role IS NULL OR s.role = p_role)
     AND s.is_active = true
     AND s.pin_hash = extensions.crypt(trim(p_pin), s.pin_hash)
   LIMIT 1;

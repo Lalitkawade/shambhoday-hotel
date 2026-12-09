@@ -95,13 +95,12 @@ export function saveSession(session: StaffSession | null, rememberMe = true): vo
 }
 
 export async function loginStaff(params: {
-  role: UserRole;
   email: string;
   pinOrPassword: string;
   staffName?: string;
   rememberMe?: boolean;
 }): Promise<{ session?: StaffSession; error?: string }> {
-  const { role, email, pinOrPassword, staffName, rememberMe = true } = params;
+  const { email, pinOrPassword, staffName, rememberMe = true } = params;
   const trimmedSecret = pinOrPassword.trim();
   const targetEmail = email.trim().toLowerCase();
 
@@ -116,10 +115,10 @@ export async function loginStaff(params: {
     };
   }
 
-  // 1. Verify staff PIN via server-side bcrypt RPC (never exposes pin_hash or table to anon)
+  // 1. Verify staff PIN via server-side bcrypt RPC (auto-detects Waiter/Kitchen/Counter/Admin role)
   const { data: rpcRows, error: rpcErr } = await supabase.rpc('verify_staff_pin', {
     p_email: targetEmail,
-    p_role: role,
+    p_role: null,
     p_pin: trimmedSecret,
   });
 
@@ -145,30 +144,28 @@ export async function loginStaff(params: {
     });
     if (!authError && authData.user) {
       const metaRole = authData.user.user_metadata?.role as UserRole | undefined;
-      if (metaRole && metaRole !== role) {
+      const { data: isAdmin, error: adminErr } = await supabase.rpc('is_admin_user');
+      if (adminErr) {
         await supabase.auth.signOut();
-        return { error: `This account is assigned to ${metaRole}, not ${role}.` };
+        return {
+          error:
+            'Supabase SQL setup is incomplete. Please run 01_schema.sql, 02_seed_data.sql, and 03_rls_policies.sql in Supabase SQL Editor.',
+        };
       }
 
-      if (role === 'admin') {
-        const { data: isAdmin, error: adminErr } = await supabase.rpc('is_admin_user');
-        if (adminErr) {
-          await supabase.auth.signOut();
-          return {
-            error:
-              'Supabase SQL setup is incomplete. Please run 01_schema.sql, 02_seed_data.sql, and 03_rls_policies.sql in Supabase SQL Editor.',
-          };
-        }
-        if (!isAdmin) {
-          await supabase.auth.signOut();
-          return { error: 'This account is not authorized as Admin.' };
-        }
-      } else if (metaRole !== role) {
+      const detectedRole: UserRole | null =
+        isAdmin && (!metaRole || metaRole === 'admin')
+          ? 'admin'
+          : metaRole && ['waiter', 'kitchen', 'counter', 'admin'].includes(metaRole)
+            ? metaRole
+            : null;
+
+      if (!detectedRole) {
         await supabase.auth.signOut();
-        return { error: `This account is not assigned to ${role}.` };
+        return { error: 'This account is not authorized for any POS portal.' };
       }
 
-      const fallbackName = role.charAt(0).toUpperCase() + role.slice(1);
+      const fallbackName = detectedRole.charAt(0).toUpperCase() + detectedRole.slice(1);
       const session: StaffSession = {
         id: authData.user.id,
         email: authData.user.email ?? targetEmail,
@@ -176,7 +173,7 @@ export async function loginStaff(params: {
           staffName?.trim() ||
           (authData.user.user_metadata?.display_name as string | undefined) ||
           fallbackName,
-        role,
+        role: detectedRole,
         loggedInAt: new Date().toISOString(),
         mode: 'supabase',
       };
@@ -193,10 +190,7 @@ export async function loginStaff(params: {
   }
 
   return {
-    error:
-      role === 'admin'
-        ? 'Invalid Admin email or password.'
-        : 'Invalid staff email or PIN. Please verify the account in Admin Panel.',
+    error: 'Invalid Email Address or Password / PIN.',
   };
 }
 

@@ -1,21 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import {
   ArrowRight,
-  ChefHat,
-  ClipboardList,
   Download,
   Eye,
   EyeOff,
   Lock,
   Mail,
-  ReceiptIndianRupee,
-  ShieldCheck,
   User,
 } from 'lucide-react';
 import { HOTEL_INFO } from '../data/menu';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { loginStaff } from '../services/posStore';
-import type { StaffSession, UserRole } from '../types/pos';
+import type { StaffSession } from '../types/pos';
 import { DeveloperFooter } from './DeveloperFooter';
 import { SunlitBackdrop } from './SunlitBackdrop';
 
@@ -25,20 +21,7 @@ interface LoginScreenProps {
   onSuccess: (session: StaffSession) => void;
 }
 
-const ROLES: Array<{
-  id: UserRole;
-  label: string;
-  labelMr: string;
-  icon: typeof ClipboardList;
-}> = [
-  { id: 'waiter', label: 'Waiter', labelMr: 'वेटर', icon: ClipboardList },
-  { id: 'kitchen', label: 'Kitchen', labelMr: 'स्वयंपाकघर', icon: ChefHat },
-  { id: 'counter', label: 'Counter', labelMr: 'काउंटर', icon: ReceiptIndianRupee },
-  { id: 'admin', label: 'Admin', labelMr: 'ॲडमिन', icon: ShieldCheck },
-];
-
 export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScreenProps) {
-  const [selectedRole, setSelectedRole] = useState<UserRole>('waiter');
   const [email, setEmail] = useState('');
   const [pinOrPassword, setPinOrPassword] = useState('');
   const [showSecret, setShowSecret] = useState(false);
@@ -48,18 +31,12 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSelectRole = (role: UserRole) => {
-    setSelectedRole(role);
-    setError(null);
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
       const res = await loginStaff({
-        role: selectedRole,
         email,
         pinOrPassword,
         staffName,
@@ -122,7 +99,7 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
 
       {/* Centered Frosted-Glass Login Card */}
       <main className="relative z-10 flex flex-1 items-center justify-center px-3.5 py-3 sm:px-4 sm:py-8">
-        <div className="w-full max-w-[430px] rounded-[26px] border border-white/80 bg-white/65 px-5 py-6 shadow-[0_24px_60px_-15px_rgba(79,38,18,0.22)] backdrop-blur-2xl sm:rounded-[28px] sm:px-9 sm:py-9">
+        <div className="w-full max-w-[420px] rounded-[26px] border border-white/80 bg-white/65 px-5 py-7 shadow-[0_24px_60px_-15px_rgba(79,38,18,0.22)] backdrop-blur-2xl sm:rounded-[28px] sm:px-9 sm:py-9">
           {/* Card Emblem & Heading */}
           <div className="flex flex-col items-center text-center">
             <div className="mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-[#A04E25]/30 bg-white/80 p-0.5 shadow-sm">
@@ -150,31 +127,8 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
             </div>
           )}
 
-          {/* 4-Portal Segmented Pill Selector */}
-          <div className="mt-5 grid grid-cols-4 gap-1 rounded-full border border-[#E6D6C4] bg-white/70 p-1">
-            {ROLES.map((role) => {
-              const Icon = role.icon;
-              const active = selectedRole === role.id;
-              return (
-                <button
-                  key={role.id}
-                  type="button"
-                  onClick={() => handleSelectRole(role.id)}
-                  className={`flex items-center justify-center gap-1 rounded-full py-2 text-[11px] font-bold transition sm:text-xs ${
-                    active
-                      ? 'bg-[#A04E25] text-white shadow-sm'
-                      : 'text-[#6E4A35] hover:bg-white/80'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{role.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Login Form */}
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+          {/* Common Universal Login Form */}
+          <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
             {/* Email Address */}
             <div className="relative">
               <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E7360]" />
@@ -199,7 +153,7 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
                 autoComplete="current-password"
                 value={pinOrPassword}
                 onChange={(e) => setPinOrPassword(e.target.value)}
-                placeholder={selectedRole === 'admin' ? 'Password / PIN' : 'Staff PIN / Password'}
+                placeholder="Password / PIN"
                 aria-label="Password or PIN"
                 className="w-full rounded-xl border border-[#E7D8C8] bg-white/85 py-3 pl-11 pr-11 text-sm font-medium text-[#3E1F10] placeholder:text-[#9D8574] focus:border-[#A04E25] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A04E25]/15"
               />
@@ -228,7 +182,7 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
               </div>
             )}
 
-            {/* Remember Me Row */}
+            {/* Remember Me */}
             <div className="flex items-center justify-between px-0.5 pt-0.5 text-xs">
               <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#6B4834]">
                 <input
@@ -239,10 +193,6 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
                 />
                 <span>Remember Me</span>
               </label>
-
-              <span className="text-[11px] font-medium text-[#8E7360]">
-                {selectedRole === 'admin' ? 'Admin Portal' : 'Staff Portal'}
-              </span>
             </div>
 
             {error && (
@@ -291,14 +241,7 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
         </div>
       </main>
 
-      {/* Subtle Bottom Status & Developer Credit */}
-      <DeveloperFooter
-        subtitle={
-          isSupabaseConfigured
-            ? 'Connected to Supabase Realtime'
-            : 'Awaiting Supabase Configuration'
-        }
-      />
+      <DeveloperFooter />
     </div>
   );
 }
