@@ -151,7 +151,14 @@ export async function loginStaff(params: {
       }
 
       if (role === 'admin') {
-        const { data: isAdmin } = await supabase.rpc('is_admin_user');
+        const { data: isAdmin, error: adminErr } = await supabase.rpc('is_admin_user');
+        if (adminErr) {
+          await supabase.auth.signOut();
+          return {
+            error:
+              'Supabase SQL setup is incomplete. Please run 01_schema.sql, 02_seed_data.sql, and 03_rls_policies.sql in Supabase SQL Editor.',
+          };
+        }
         if (!isAdmin) {
           await supabase.auth.signOut();
           return { error: 'This account is not authorized as Admin.' };
@@ -176,6 +183,13 @@ export async function loginStaff(params: {
       saveSession(session, rememberMe);
       return { session };
     }
+  }
+
+  if (rpcErr && rpcErr.code === 'PGRST202') {
+    return {
+      error:
+        'Supabase SQL setup is incomplete. Please run 01_schema.sql, 02_seed_data.sql, and 03_rls_policies.sql in Supabase SQL Editor.',
+    };
   }
 
   return {

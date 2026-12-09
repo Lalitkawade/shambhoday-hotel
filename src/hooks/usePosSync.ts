@@ -35,7 +35,7 @@ export function playChime(type: 'new-order' | 'ready' = 'new-order'): void {
   }
 }
 
-export function usePosSync(role?: UserRole) {
+export function usePosSync(role?: UserRole, enabled = true) {
   const [snapshot, setSnapshot] = useState<PosSnapshot>({
     tables: [],
     orders: [],
@@ -56,6 +56,10 @@ export function usePosSync(role?: UserRole) {
   const isMounted = useRef(true);
 
   const refresh = useCallback(async () => {
+    if (!enabled) {
+      if (isMounted.current) setLoading(false);
+      return;
+    }
     try {
       const next = await fetchPosSnapshot(role);
       if (!isMounted.current) return;
@@ -68,10 +72,17 @@ export function usePosSync(role?: UserRole) {
     } finally {
       if (isMounted.current) setLoading(false);
     }
-  }, [role]);
+  }, [role, enabled]);
 
   useEffect(() => {
     isMounted.current = true;
+    if (!enabled) {
+      setLoading(false);
+      return () => {
+        isMounted.current = false;
+      };
+    }
+
     void refresh();
     const unsubscribe = subscribePosUpdates(() => {
       void refresh();
@@ -82,6 +93,14 @@ export function usePosSync(role?: UserRole) {
       void refresh();
     }, isSupabaseConfigured ? 15000 : 8000);
 
+    return () => {
+      isMounted.current = false;
+      unsubscribe();
+      window.clearInterval(intervalId);
+    };
+  }, [refresh, enabled]);
+
+  useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
     const handleBeforeInstall = (e: Event) => {
@@ -94,14 +113,11 @@ export function usePosSync(role?: UserRole) {
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
 
     return () => {
-      isMounted.current = false;
-      unsubscribe();
-      window.clearInterval(intervalId);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
     };
-  }, [refresh]);
+  }, []);
 
   const triggerInstall = useCallback(async () => {
     if (!installPrompt) return;

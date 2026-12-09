@@ -22,7 +22,7 @@ export function App() {
     canInstallPwa,
     triggerInstall,
     refresh,
-  } = usePosSync(session?.role);
+  } = usePosSync(session?.role, Boolean(session));
 
   const handleLogout = async () => {
     await logoutStaff();

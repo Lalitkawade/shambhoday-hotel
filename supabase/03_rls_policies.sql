@@ -3,6 +3,18 @@
 -- Run THIRD in Supabase Dashboard -> SQL Editor
 -- ============================================================================
 
+-- Schema, table & sequence privileges for PostgREST roles
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+GRANT ALL ON TABLE public.staff_users TO authenticated;
+GRANT ALL ON TABLE public.stock_items TO authenticated;
+GRANT ALL ON TABLE public.expenses TO authenticated;
+GRANT SELECT, UPDATE ON TABLE public.restaurant_tables TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.orders TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.order_items TO anon, authenticated;
+GRANT SELECT, INSERT ON TABLE public.bills TO anon, authenticated;
+GRANT ALL ON TABLE public.bills TO authenticated;
+
 -- Enable RLS across all POS tables
 ALTER TABLE public.staff_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.restaurant_tables ENABLE ROW LEVEL SECURITY;
