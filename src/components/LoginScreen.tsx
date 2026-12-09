@@ -121,7 +121,7 @@ export function LoginScreen({ canInstallPwa, onInstallPwa, onSuccess }: LoginScr
       </header>
 
       {/* Centered Frosted-Glass Login Card */}
-      <main className="relative z-10 flex flex-1 items-center justify-center px-3.5 py-4 sm:px-4 sm:py-10">
+      <main className="relative z-10 flex flex-1 items-center justify-center px-3.5 py-3 sm:px-4 sm:py-8">
         <div className="w-full max-w-[430px] rounded-[26px] border border-white/80 bg-white/65 px-5 py-6 shadow-[0_24px_60px_-15px_rgba(79,38,18,0.22)] backdrop-blur-2xl sm:rounded-[28px] sm:px-9 sm:py-9">
           {/* Card Emblem & Heading */}
           <div className="flex flex-col items-center text-center">
