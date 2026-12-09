@@ -19,8 +19,18 @@ interface KitchenPortalProps {
 
 type KitchenTab = 'active' | 'done' | 'served';
 
-function formatElapsed(createdAt: string, nowMs: number): { text: string; isUrgent: boolean } {
-  const diffSec = Math.max(0, Math.floor((nowMs - new Date(createdAt).getTime()) / 1000));
+function isLocalToday(isoDate: string): boolean {
+  const d = new Date(isoDate);
+  const now = new Date();
+  return (
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate()
+  );
+}
+
+function formatElapsed(createdAt: string, endTimeMs: number): { text: string; isUrgent: boolean } {
+  const diffSec = Math.max(0, Math.floor((endTimeMs - new Date(createdAt).getTime()) / 1000));
   const mins = Math.floor(diffSec / 60);
   const secs = diffSec % 60;
   return {
@@ -35,27 +45,34 @@ export function KitchenPortal({ orders, onSynced }: KitchenPortalProps) {
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  const todayOrders = useMemo(
+    () => orders.filter((o) => isLocalToday(o.createdAt)),
+    [orders]
+  );
 
   const pendingOrders = useMemo(
-    () => orders.filter((o) => o.status === 'pending'),
-    [orders]
+    () => todayOrders.filter((o) => o.status === 'pending'),
+    [todayOrders]
   );
   const processingOrders = useMemo(
-    () => orders.filter((o) => o.status === 'processing'),
-    [orders]
+    () => todayOrders.filter((o) => o.status === 'processing'),
+    [todayOrders]
   );
   const doneOrders = useMemo(
-    () => orders.filter((o) => o.status === 'done'),
-    [orders]
+    () => todayOrders.filter((o) => o.status === 'done'),
+    [todayOrders]
   );
   const servedOrders = useMemo(
-    () => orders.filter((o) => o.status === 'served'),
-    [orders]
+    () => todayOrders.filter((o) => o.status === 'served'),
+    [todayOrders]
   );
+
+  useEffect(() => {
+    if (pendingOrders.length + processingOrders.length === 0) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [pendingOrders.length, processingOrders.length]);
 
   const prevPendingCount = useRef(pendingOrders.length);
   useEffect(() => {
@@ -177,10 +194,12 @@ export function KitchenPortal({ orders, onSynced }: KitchenPortalProps) {
       ) : (
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {displayedOrders.map((order) => {
-            const elapsed = formatElapsed(order.createdAt, nowMs);
             const isPending = order.status === 'pending';
             const isProcessing = order.status === 'processing';
             const isDone = order.status === 'done';
+            const endTimeMs =
+              isPending || isProcessing ? nowMs : new Date(order.updatedAt).getTime();
+            const elapsed = formatElapsed(order.createdAt, endTimeMs);
 
             return (
               <div
@@ -228,7 +247,12 @@ export function KitchenPortal({ orders, onSynced }: KitchenPortalProps) {
                         {elapsed.text}
                       </span>
                       <div className="mt-0.5 text-[10px] font-bold uppercase tracking-wider opacity-90">
-                        {order.status}
+                        {isPending || isProcessing
+                          ? order.status
+                          : `${order.status} • ${new Date(order.updatedAt).toLocaleTimeString('en-IN', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}`}
                       </div>
                     </div>
                   </div>
